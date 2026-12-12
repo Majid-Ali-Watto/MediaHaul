@@ -2,6 +2,12 @@
 
 A desktop app for downloading videos, playlists and audio from YouTube, Instagram, Facebook, TikTok and the 1000+ other sites supported by [yt-dlp](https://github.com/yt-dlp/yt-dlp). Runs on Windows, macOS and Linux.
 
+![MediaHaul downloading a playlist, three videos at once](docs/screenshots/main-dark.png)
+
+| Light theme | Choosing a playlist's videos |
+|-------------|------------------------------|
+| ![Light theme](docs/screenshots/main-light.png) | ![Choose videos](docs/screenshots/choose-videos.png) |
+
 ## Features
 
 - Any site yt-dlp supports: YouTube, Instagram, Facebook, TikTok, X, Reddit, Vimeo, SoundCloud, Dailymotion, Twitch, direct links to video files and [1000+ more](https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md)
