@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mediahaul"
+dynamic = ["version"]
+description = "Desktop app for downloading videos, playlists and audio from YouTube, Instagram, Facebook and 1000+ other sites"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    # default: YouTube challenge solver and networking extras; deno: JavaScript runtime;
+    # curl-cffi: browser impersonation, which sites behind bot protection need
+    "yt-dlp[default,deno,curl-cffi]",
+    "secretstorage; sys_platform == 'linux'",  # decrypts Chrome-family sign-ins on Linux
+    "customtkinter>=5.2",
+    "pillow>=10",
+]
+keywords = ["video", "audio", "downloader", "playlist", "mp3", "yt-dlp", "gui"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: MacOS X",
+    "Environment :: Win32 (MS Windows)",
+    "Environment :: X11 Applications",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Sound/Audio",
+    "Topic :: Multimedia :: Video",
+]
+
+[project.urls]
+Homepage = "https://github.com/Majid-Ali-Watto/MediaHaul"
+Issues = "https://github.com/Majid-Ali-Watto/MediaHaul/issues"
+
+[project.optional-dependencies]
+dev = ["ruff"]
+
+[project.scripts]
+mediahaul = "mediahaul.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.dynamic]
+version = { attr = "mediahaul.__version__" }
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]

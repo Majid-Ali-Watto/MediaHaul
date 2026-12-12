@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / Python ${{ matrix.python }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.11", "3.13"]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Install system packages (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg xvfb
+
+      - name: Install MediaHaul
+        run: python scripts/install.py --dev --no-shortcut
+
+      - name: Find the environment's Python
+        run: |
+          if [ -f .venv/Scripts/python.exe ]; then echo "VENV_PY=.venv/Scripts/python.exe" >> "$GITHUB_ENV"
+          else echo "VENV_PY=.venv/bin/python" >> "$GITHUB_ENV"; fi
+
+      - name: Lint
+        if: runner.os == 'Linux'
+        run: $VENV_PY -m ruff check src tests scripts
+
+      - name: Test
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then xvfb-run -a $VENV_PY -m unittest discover -s tests -v
+          else $VENV_PY -m unittest discover -s tests -v; fi
+
+      - name: Shortcut round trip
+        run: $VENV_PY -m mediahaul --install-shortcut && $VENV_PY -m mediahaul --uninstall-shortcut
