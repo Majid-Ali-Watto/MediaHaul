@@ -1,3 +1,4 @@
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -29,7 +30,8 @@ class LaunchTest(unittest.TestCase):
     def test_folder_chooser_uses_the_desktops_dialog(self):
         self.assertEqual(self.chooser({"zenity", "kdialog"})[:3],
                          ["/usr/bin/zenity", "--file-selection", "--directory"])
-        self.assertIn("--filename=/home/me/Videos/", self.chooser({"zenity"}))
+        # The path's own separator ends it, so the dialog opens inside the folder.
+        self.assertIn(f"--filename={os.path.join('/home/me/Videos', '')}", self.chooser({"zenity"}))
         self.assertEqual(self.chooser({"zenity", "kdialog"}, "KDE")[-2:], ["--getexistingdirectory", "/home/me/Videos"])
         self.assertIsNone(self.chooser(set()))  # Tk's own dialog then
         with mock.patch.object(launch, "IS_WINDOWS", True):
@@ -61,7 +63,7 @@ class LinuxShortcutTest(unittest.TestCase):
     def test_exec_line_quotes_paths_with_spaces(self):
         entry = shortcuts.desktop_entry(["/home/me/My Apps/python", "-m", "mediahaul"], Path("/i/icon.png"))
         self.assertIn('Exec="/home/me/My Apps/python" -m mediahaul\n', entry)
-        self.assertIn("Icon=/i/icon.png\n", entry)
+        self.assertIn(f"Icon={Path('/i/icon.png')}\n", entry)  # backslashes when the tests run on Windows
 
     def test_exec_line_escapes_reserved_characters(self):
         self.assertEqual(shortcuts._desktop_quote("100%"), "100%%")

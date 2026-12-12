@@ -74,8 +74,9 @@ class WindowTest(unittest.TestCase):
         picker._confirm()
         self.assertEqual(self.app.composer.preview._choice_text.cget("text"), "3 of 5 videos")
         self.app.download()
-        (item, ) = self.app.queue.items.values()
+        (item,) = [i for i in self.app.queue.items.values() if i.parent is None]
         self.assertEqual(item.options["playlist_items"], "2,4-5")
+        self.assertEqual([self.app.queue.items[c].position for c in item.children], [2, 4, 5])
         self.assertIn("Playlist, 3 of 5 videos", self.app.rows[item.id]._summary)
 
     def test_picker_filter_limits_select_all(self):
@@ -177,7 +178,7 @@ class WindowTest(unittest.TestCase):
     def test_download_list_comes_back_after_restart(self):
         self.start("https://example.com/a")
         (item,) = self.app.queue.items.values()
-        self.app.rows[item.id].set_progress(Progress(percent=40.0))
+        self.app.rows[item.id].set_progress(Progress(percent=40.0, text="", title=""))
         self.app._save_history()
 
         from mediahaul.ui.app import MediaHaulApp
