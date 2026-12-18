@@ -1,0 +1,82 @@
+name: Release
+
+# Pushing a tag like v1.2.0 builds the installers and publishes them as a GitHub release.
+# Run it by hand (Actions → Release → Run workflow) to build them without publishing.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - name: Linux .deb
+            # The oldest supported runner: the bundle runs on systems with this glibc or newer.
+            os: ubuntu-22.04
+            output: dist/*.deb
+          - name: Windows installer
+            os: windows-latest
+            output: dist/*-setup.exe
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: The tag matches the app's version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          version=$(python -c "import sys; sys.path.insert(0, 'src'); import mediahaul; print(mediahaul.__version__)")
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME doesn't match __version__ $version in src/mediahaul/__init__.py"; exit 1
+          fi
+
+      - name: Install MediaHaul and PyInstaller
+        run: python -m pip install ".[package]"
+
+      - name: Build the .deb
+        if: runner.os == 'Linux'
+        run: python scripts/build_package.py
+
+      - name: Build the Windows installer
+        if: runner.os == 'Windows'
+        run: |
+          curl -fsSL -o ffmpeg.zip https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip
+          unzip -q ffmpeg.zip -d ffmpeg
+          choco install innosetup -y --no-progress
+          python scripts/build_package.py --ffmpeg "$(echo ffmpeg/*/bin)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ runner.os }}
+          path: ${{ matrix.output }}
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+          path: dist
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "MediaHaul ${GITHUB_REF_NAME#v}" --generate-notes

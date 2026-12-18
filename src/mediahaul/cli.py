@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import argparse
+import os
 import platform
+import sys
 
 from . import APP_ID, APP_NAME, __version__
 
@@ -45,7 +47,20 @@ def _shortcut(install: bool) -> int:
     return 0
 
 
+def _prepare_bundle() -> None:
+    """In the installed app (a PyInstaller bundle), the programs shipped beside it, FFmpeg on Windows and Deno,
+    are found through PATH like installed ones. A windowed bundle has no console: output goes nowhere instead
+    of failing."""
+    os.environ["PATH"] = os.path.dirname(sys.executable) + os.pathsep + os.environ.get("PATH", "")
+    if sys.stdout is None:
+        sys.stdout = open(os.devnull, "w")  # noqa: SIM115 (open for the life of the app)
+    if sys.stderr is None:
+        sys.stderr = open(os.devnull, "w")  # noqa: SIM115
+
+
 def main(argv: list[str] | None = None) -> int:
+    if getattr(sys, "frozen", False):
+        _prepare_bundle()
     parser = argparse.ArgumentParser(prog=APP_ID, description=f"{APP_NAME}: download videos, playlists and audio.")
     parser.add_argument("--version", action="version", version=f"{APP_NAME} {__version__}")
     actions = parser.add_mutually_exclusive_group()

@@ -29,7 +29,15 @@ def gui_python() -> Path:
 
 
 def app_command() -> list[str]:
-    """Command line that starts MediaHaul with the current Python environment."""
+    """Command line that starts MediaHaul with the current Python environment. Outside Windows, the installed
+    `mediahaul` script when there is one: launchers and task managers such as GNOME's Resources match running
+    programs to a shortcut by its command's name, and a bare `python` would match every Python process.
+    Windows keeps pythonw.exe, as the script there would open a console window."""
+    if getattr(sys, "frozen", False):  # the installed app: its executable is MediaHaul itself
+        return [sys.executable]
+    script = gui_python().with_name(APP_ID)
+    if not IS_WINDOWS and script.is_file():
+        return [str(script)]
     return [str(gui_python()), "-m", APP_ID]
 
 

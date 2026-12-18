@@ -75,7 +75,8 @@ def _desktop_quote(arg: str) -> str:
     return arg.replace("\\", "\\\\").replace("%", "%%")
 
 
-def desktop_entry(command: list[str], icon: Path) -> str:
+def desktop_entry(command: list[str], icon: Path | str) -> str:
+    """`icon` is a file, or an icon theme name for installed packages."""
     return "\n".join([
         "[Desktop Entry]",
         "Type=Application",

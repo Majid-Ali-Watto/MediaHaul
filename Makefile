@@ -5,7 +5,7 @@ VENV   := .venv
 BIN    := $(VENV)/bin
 DEV    := $(VENV)/.dev-installed
 
-.PHONY: help install dev run check test lint format update shortcut uninstall-shortcut uninstall clean
+.PHONY: help install dev run check test lint format update shortcut uninstall-shortcut uninstall package clean
 
 help:
 	@echo "Using MediaHaul:"
@@ -22,6 +22,7 @@ help:
 	@echo "  make test                run the tests"
 	@echo "  make lint                check the code style"
 	@echo "  make format              fix the code style"
+	@echo "  make package             build the .deb installer into dist/ (Linux)"
 	@echo "  make clean               remove .venv and build files"
 
 install:
@@ -60,6 +61,10 @@ uninstall-shortcut: $(DEV)
 
 uninstall:
 	$(PYTHON) scripts/install.py --uninstall
+
+package: $(DEV)
+	$(BIN)/python -m pip install --quiet -e ".[package]"
+	$(BIN)/python scripts/build_package.py
 
 clean:
 	rm -rf $(VENV) build dist src/*.egg-info .ruff_cache

@@ -24,7 +24,18 @@ A desktop app for downloading videos, playlists and audio from YouTube, Instagra
 - Light and dark themes (follows your system, or pick one)
 - Remembers your folder, format and quality; several windows at once (`Ctrl+N`, `⌘N` on macOS)
 
-## Quick start
+## Install
+
+Download the installer for your system from the [latest release](https://github.com/Majid-Ali-Watto/MediaHaul/releases/latest). It includes everything MediaHaul needs; nothing else to install.
+
+- **Windows:** run `MediaHaul-<version>-setup.exe`. It installs for your account without administrator rights (FFmpeg included) and adds MediaHaul to the Start menu. Uninstall it from Settings → Apps.
+- **Debian, Ubuntu, Mint:** `sudo apt install ./mediahaul_<version>_amd64.deb` (installs FFmpeg too). Uninstall with `sudo apt remove mediahaul`.
+
+The installers carry a fixed version of yt-dlp. When a site stops working, install the newest release. For macOS and other Linux systems, install from source as below.
+
+To publish a release: set `__version__` in `src/mediahaul/__init__.py`, commit, then tag and push (`git tag v1.2.0 && git push origin v1.2.0`). The Release workflow builds both installers and attaches them to a GitHub release. `make package` builds the .deb locally into `dist/`.
+
+## Install from source
 
 You need **Python 3.11+** with Tkinter, and **FFmpeg** (for HD video and MP3). Install them for your system, then run the installer. That's it.
 
@@ -99,6 +110,7 @@ On Linux and macOS, `make` wraps the common tasks (`make help` lists them). The 
 | Remove the menu shortcut | `make uninstall-shortcut` | `.venv/bin/mediahaul --uninstall-shortcut` |
 | Uninstall (keeps settings and downloads) | `make uninstall` | `python3 scripts/install.py --uninstall` |
 | Show the version | | `.venv/bin/mediahaul --version` |
+| Build the .deb installer (Linux) | `make package` | `.venv/bin/python scripts/build_package.py` |
 
 Installer options: `--upgrade` (update packages), `--no-shortcut`, `--dev` (development tools), `--uninstall`.
 
@@ -119,7 +131,7 @@ Start with `mediahaul --check` (or `make check`): it lists what's missing and ho
 - **"Couldn't read the sign-in from your browser":** close the browser and try again (Chrome and Edge on Windows lock their cookies while open), or sign in with Firefox instead. On Linux, Chrome-family browsers need your keyring unlocked.
 - **"copy-protected (DRM)":** the site encrypts this video (some Vimeo videos and paid streaming services); no downloader can save it.
 - **Downloads fail or a link can't be read:** sites change often. Update yt-dlp with `make update` (or `python3 scripts/install.py --upgrade`).
-- **Only low quality, or audio saved as M4A:** FFmpeg is missing. Install it (see Quick start) and restart MediaHaul.
+- **Only low quality, or audio saved as M4A:** FFmpeg is missing. Install it (see Install from source) and restart MediaHaul.
 - **`No module named 'tkinter'`:** install Tkinter: `python3-tk` (Debian/Ubuntu), `python3-tkinter` (Fedora), `tk` (Arch), `python-tk` (Homebrew). On Windows, rerun the python.org installer with "tcl/tk and IDLE" ticked.
 - **"needs Python 3.11 or newer":** your system Python is older (e.g. Ubuntu 22.04 has 3.10). Install a newer one (`sudo apt install python3.11 python3.11-venv python3.11-tk`) and run the installer with it: `python3.11 scripts/install.py`.
 - **The menu shortcut stopped working after moving the folder:** run the installer again; shortcuts point at this folder's `.venv`.

@@ -16,7 +16,13 @@ class PathsTest(unittest.TestCase):
 
 class LaunchTest(unittest.TestCase):
     def test_app_command_runs_this_package(self):
-        self.assertEqual(launch.app_command()[1:], ["-m", "mediahaul"])
+        with tempfile.TemporaryDirectory() as folder:
+            python = Path(folder) / "python"
+            with mock.patch.object(launch, "IS_WINDOWS", False), \
+                    mock.patch.object(launch, "gui_python", lambda: python):
+                self.assertEqual(launch.app_command(), [str(python), "-m", "mediahaul"])
+                (Path(folder) / "mediahaul").touch()  # the installed script: its own name, not python's
+                self.assertEqual(launch.app_command(), [str(Path(folder) / "mediahaul")])
 
     def chooser(self, programs, desktop="GNOME"):
         def which(name):

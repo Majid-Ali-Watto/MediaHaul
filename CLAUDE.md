@@ -10,6 +10,7 @@ Desktop downloader (CustomTkinter + yt-dlp) for videos, playlists and audio. Pyt
 - `make test`: unittest
 - `make check`: `mediahaul --check`, which checks dependencies and ffmpeg
 - `make update`: upgrade yt-dlp and the other dependencies
+- `make package`: build the .deb into `dist/` with PyInstaller (`scripts/build_package.py`). Tags `v*` run `.github/workflows/release.yml`, which builds the .deb (Ubuntu 22.04, for an old glibc) and the Windows setup .exe (Inno Setup, `packaging/windows/`, ships FFmpeg) and publishes a release
 
 Quick checks, ruff plus `python -m compileall -q src`, are cheap. The UI tests in `tests/test_ui.py` need a display and can be slow on a loaded desktop. Run them only when asked; CI runs everything on all three OSes.
 
@@ -41,6 +42,7 @@ Quick checks, ruff plus `python -m compileall -q src`, are cheap. The UI tests i
 - **Empty `CTkFrame`** falls back to 200 px height: `grid_remove()` it when it has nothing to show.
 - **Dialogs:** use `ui/components/dialog.py` (`ask`, `choose`, `show_error`), not `tkinter.messagebox`.
 - **History:** `QueueItem.details` holds the row's display state (`DownloadRow.snapshot`/`restore`). Unfinished items are restored as paused; restoring never starts anything.
+- **Installed app (PyInstaller bundle):** `sys.frozen` is set; `cli._prepare_bundle` puts the bundle folder on PATH (bundled deno and Windows ffmpeg) and gives a windowed bundle's missing stdout/stderr a sink. Modules imported only at run time need `--hidden-import` in `build_package.py`; after packaging changes, start the built window, as `--check` doesn't load the UI.
 - **UI tests:** `WindowTest` patches the settings and history paths and replaces `check_link` with a fake lookup. Tests never touch the network.
 
 ## Screenshots

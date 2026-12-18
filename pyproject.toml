@@ -37,6 +37,7 @@ Issues = "https://github.com/Majid-Ali-Watto/MediaHaul/issues"
 
 [project.optional-dependencies]
 dev = ["ruff"]
+package = ["pyinstaller>=6.16"]  # scripts/build_package.py
 
 [project.scripts]
 mediahaul = "mediahaul.cli:main"
